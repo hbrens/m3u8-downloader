@@ -16,14 +16,27 @@ export interface ParsedTask {
 
 export function parseProtocolUrl(protocolUrl: string): ParsedTask | null {
   try {
-    const prefix = 'm3u8dl://'
-    if (!protocolUrl.startsWith(prefix)) {
-      console.log('[Protocol] URL does not start with prefix:', prefix, 'got:', protocolUrl.slice(0, 50))
+    // Support multiple URL formats:
+    // 1. m3u8dl://... (normal)
+    // 2. m3u8dl:%2F%2F... (URL-encoded from command line)
+    // 3. m3u8dl:... (short form)
+    let prefix = 'm3u8dl://'
+    let argsStr = protocolUrl
+
+    if (protocolUrl.startsWith(prefix)) {
+      argsStr = protocolUrl.slice(prefix.length)
+    } else if (protocolUrl.startsWith('m3u8dl:%2F%2F')) {
+      // URL-encoded ://
+      prefix = 'm3u8dl:%2F%2F'
+      argsStr = protocolUrl.slice(prefix.length)
+    } else if (protocolUrl.startsWith('m3u8dl:')) {
+      prefix = 'm3u8dl:'
+      argsStr = protocolUrl.slice(prefix.length)
+    } else {
+      console.log('[Protocol] URL does not start with m3u8dl prefix, got:', protocolUrl.slice(0, 50))
       return null
     }
 
-    // 移除前缀，直接解析明文参数
-    const argsStr = protocolUrl.slice(prefix.length)
     console.log('[Protocol] Raw args string:', argsStr.slice(0, 200))
 
     // URL decode (处理 %XX 编码)
