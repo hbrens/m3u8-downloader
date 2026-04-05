@@ -10,7 +10,30 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-electron
+release
 *.local
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Electron
+out/
+build/
+
+# Downloaded files (app specific)
+downloads/
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.mp3
+*.m4a
+*.wav
+*.flac
 
 # Editor directories and files
 .vscode/*
@@ -22,3 +45,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Temp files
+*.tmp
+*.temp
+.cache/
