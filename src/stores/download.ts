@@ -15,6 +15,8 @@ export interface Task {
   fileSize: string
   error: string
   createdAt: number
+  fragCurrent?: number
+  fragTotal?: number
 }
 
 export const useDownloadStore = defineStore('download', () => {
@@ -99,6 +101,8 @@ export const useDownloadStore = defineStore('download', () => {
     eta: string
     fileSize: string
     error: string
+    fragCurrent?: number
+    fragTotal?: number
   }): void {
     const task = tasks.value.find(t => t.id === progress.taskId)
     if (task) {
@@ -107,6 +111,8 @@ export const useDownloadStore = defineStore('download', () => {
       task.speed = progress.speed
       task.eta = progress.eta
       task.fileSize = progress.fileSize
+      if (progress.fragCurrent !== undefined) task.fragCurrent = progress.fragCurrent
+      if (progress.fragTotal !== undefined) task.fragTotal = progress.fragTotal
       if (progress.error) {
         task.error = progress.error
       }

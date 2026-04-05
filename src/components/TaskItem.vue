@@ -65,11 +65,12 @@ function truncateUrl(url: string, max = 80): string {
           <el-icon><VideoPause /></el-icon>
         </el-button>
         <el-button
-          v-if="task.status === 'completed'"
+          v-if="task.savePath"
           size="small"
           type="success"
           text
           @click="openFolder"
+          title="打开目录"
         >
           <el-icon><FolderOpened /></el-icon>
         </el-button>
@@ -101,6 +102,7 @@ function truncateUrl(url: string, max = 80): string {
         <span v-if="task.speed">{{ task.speed }}</span>
         <span v-if="task.fileSize">{{ task.fileSize }}</span>
         <span v-if="task.eta">ETA {{ task.eta }}</span>
+        <span v-if="task.fragCurrent && task.fragTotal">分片 {{ task.fragCurrent }}/{{ task.fragTotal }}</span>
       </div>
     </div>
 

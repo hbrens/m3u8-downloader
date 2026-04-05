@@ -10,6 +10,8 @@ export interface DownloadProgress {
   eta: string
   fileSize: string
   error: string
+  fragCurrent?: number
+  fragTotal?: number
 }
 
 export class DownloadManager {
@@ -110,9 +112,9 @@ export class DownloadManager {
 
         // Parse yt-dlp progress lines like:
         // [download]  45.2% of ~50.00MiB at 2.50MiB/s ETA 00:11
-        // [download]  45.2% of 50.00MiB at 2.50MiB/s ETA 00:11
+        // [download]   3.1% of ~ 961.35MiB at    1.71MiB/s ETA 09:08 (frag 59/1865)
         const progressMatch = trimmed.match(
-          /\[download\]\s+([\d.]+)%\s+of\s+~?([\d.]+\S+)\s+at\s+([\d.]+\S+)\s+ETA\s+(\S+)/
+          /\[download\]\s+([\d.]+)%\s+of\s+~?\s*([\d.]+\S+)\s+at\s+([\d.]+\S+)\s+ETA\s+(\S+)\s*(?:\(frag\s+(\d+)\/(\d+)\))?/
         )
         if (progressMatch) {
           lastProgress = {
@@ -120,7 +122,9 @@ export class DownloadManager {
             progress: parseFloat(progressMatch[1]),
             fileSize: progressMatch[2],
             speed: progressMatch[3],
-            eta: progressMatch[4]
+            eta: progressMatch[4],
+            fragCurrent: progressMatch[5] ? parseInt(progressMatch[5]) : undefined,
+            fragTotal: progressMatch[6] ? parseInt(progressMatch[6]) : undefined
           }
           callback(lastProgress)
           continue
