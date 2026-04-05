@@ -18,26 +18,19 @@ export class DownloadManager {
   private processes: Map<string, ChildProcess> = new Map()
   private store: any
   private ytdlpPath: string
-  private maxConcurrent: number
-  private extraArgs: string
+  private maxConcurrent = 1
   private activeCount = 0
   private queue: Array<{ task: ParsedTask; callback: (p: DownloadProgress) => void }> = []
 
   constructor(store: any) {
     this.store = store
     this.ytdlpPath = (store.get('ytdlpPath') as string) || 'yt-dlp'
-    this.maxConcurrent = (store.get('maxConcurrent') as number) || 3
-    this.extraArgs = (store.get('extraArgs') as string) || ''
   }
 
   updateSettings(settings: {
     ytdlpPath: string
-    maxConcurrent: number
-    extraArgs: string
   }): void {
     this.ytdlpPath = settings.ytdlpPath || 'yt-dlp'
-    this.maxConcurrent = settings.maxConcurrent || 3
-    this.extraArgs = settings.extraArgs || ''
   }
 
   startDownload(
@@ -74,12 +67,6 @@ export class DownloadManager {
     // Progress output for parsing
     args.push('--newline')
     args.push('--no-colors')
-
-    // Extra args from settings
-    if (this.extraArgs) {
-      const extra = this.extraArgs.trim().split(/\s+/)
-      args.push(...extra)
-    }
 
     // URL must be last
     args.push(task.url)

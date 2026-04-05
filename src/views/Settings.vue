@@ -3,10 +3,7 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 
 const settings = ref({
-  savePath: '',
-  ytdlpPath: 'yt-dlp',
-  maxConcurrent: 3,
-  extraArgs: ''
+  savePath: ''
 })
 
 const ytdlpStatus = ref<{ available: boolean; version: string }>({
@@ -32,14 +29,6 @@ async function selectSavePath() {
   const path = await window.api.selectDirectory()
   if (path) {
     settings.value.savePath = path
-  }
-}
-
-async function selectYtdlpPath() {
-  const path = await window.api.selectFile()
-  if (path) {
-    settings.value.ytdlpPath = path
-    await checkYtdlp()
   }
 }
 
@@ -95,12 +84,7 @@ function openSaveFolder() {
       </el-form-item>
 
       <!-- yt-dlp path -->
-      <el-form-item label="yt-dlp 路径">
-        <div class="input-with-btn">
-          <el-input v-model="settings.ytdlpPath" placeholder="yt-dlp 可执行文件路径" />
-          <el-button @click="selectYtdlpPath">浏览</el-button>
-          <el-button @click="checkYtdlp">检测</el-button>
-        </div>
+      <el-form-item label="yt-dlp 检测">
         <div class="ytdlp-status">
           <el-tag v-if="ytdlpStatus.available" type="success" size="small">
             ✓ yt-dlp {{ ytdlpStatus.version }}
@@ -108,22 +92,8 @@ function openSaveFolder() {
           <el-tag v-else type="danger" size="small">
             ✗ yt-dlp 未找到或不可用
           </el-tag>
+          <el-button @click="checkYtdlp" size="small" style="margin-left: 8px;">重新检测</el-button>
         </div>
-      </el-form-item>
-
-      <!-- Max concurrent -->
-      <el-form-item label="最大并发下载数">
-        <el-input-number v-model="settings.maxConcurrent" :min="1" :max="10" />
-      </el-form-item>
-
-      <!-- Extra args -->
-      <el-form-item label="额外 yt-dlp 参数">
-        <el-input
-          v-model="settings.extraArgs"
-          placeholder="例如: --proxy http://127.0.0.1:7890 --format bestvideo+bestaudio"
-          type="textarea"
-          :rows="2"
-        />
       </el-form-item>
 
       <!-- Save button -->

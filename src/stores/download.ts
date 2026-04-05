@@ -21,6 +21,8 @@ export interface Task {
 
 export const useDownloadStore = defineStore('download', () => {
   const tasks = ref<Task[]>([])
+  // FIFO queue for startAll - tracks task IDs in order
+  const startAllQueue = ref<string[]>([])
 
   const pendingTasks = computed(() => tasks.value.filter(t => t.status === 'pending'))
   const downloadingTasks = computed(() => tasks.value.filter(t => t.status === 'downloading'))
@@ -51,7 +53,7 @@ export const useDownloadStore = defineStore('download', () => {
     if (existing) {
       return
     }
-    tasks.value.unshift(task)
+    tasks.value.push(task)
     persistTasks()
   }
 
@@ -118,14 +120,29 @@ export const useDownloadStore = defineStore('download', () => {
       }
       if (progress.status === 'completed' || progress.status === 'failed') {
         persistTasks()
+        // Auto-start next in startAll queue (FIFO)
+        _startNextInQueue()
       }
     }
   }
 
   function startAll(): void {
-    tasks.value
-      .filter(t => t.status === 'pending' || t.status === 'failed' || t.status === 'cancelled')
-      .forEach(t => startTask(t.id))
+    const toStart = tasks.value.filter(t => t.status === 'pending' || t.status === 'failed' || t.status === 'cancelled')
+    if (toStart.length === 0) return
+    // Submit only the first one; rest wait in queue
+    startAllQueue.value = toStart.slice(1).map(t => t.id)
+    startTask(toStart[0].id)
+  }
+
+  function _startNextInQueue(): void {
+    if (startAllQueue.value.length === 0) return
+    const nextId = startAllQueue.value.shift()!
+    const task = tasks.value.find(t => t.id === nextId)
+    if (task && (task.status === 'pending' || task.status === 'failed' || task.status === 'cancelled')) {
+      startTask(nextId)
+    } else {
+      _startNextInQueue()
+    }
   }
 
   function cancelAll(): void {
