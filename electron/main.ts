@@ -129,6 +129,7 @@ function setupIpc(): void {
   })
 
   ipcMain.handle('start-download', (_e, task) => {
+    console.log('[IPC] start-download received:', task.id, task.url)
     downloadManager.startDownload(task, (progress) => {
       win?.webContents.send('download-progress', progress)
       // Desktop notification on complete

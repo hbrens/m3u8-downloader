@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, toRaw } from 'vue'
 
 export interface Task {
   id: string
@@ -73,7 +73,9 @@ export const useDownloadStore = defineStore('download', () => {
       task.error = ''
       task.speed = ''
       task.eta = ''
-      await window.api.startDownload(task)
+      // Must convert reactive proxy to plain object for IPC serialization
+      const plainTask = JSON.parse(JSON.stringify(toRaw(task)))
+      await window.api.startDownload(plainTask)
       persistTasks()
     }
   }

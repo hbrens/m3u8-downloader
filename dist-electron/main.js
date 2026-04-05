@@ -16026,6 +16026,7 @@ function setupIpc() {
     return true;
   });
   ipcMain$1.handle("start-download", (_e, task) => {
+    console.log("[IPC] start-download received:", task.id, task.url);
     downloadManager.startDownload(task, (progress) => {
       win == null ? void 0 : win.webContents.send("download-progress", progress);
       if (progress.status === "completed") {
