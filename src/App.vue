@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router'
+import { Download, Settings } from 'lucide-vue-next'
+import ToastContainer from './components/ToastContainer.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -13,30 +15,45 @@ function navigateTo(path: string) {
   <div class="app-layout">
     <aside class="sidebar">
       <div class="sidebar-logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </div>
         <span class="logo-text">HT-DLP</span>
       </div>
+
       <nav class="sidebar-nav">
-        <div
+        <button
           class="nav-item"
           :class="{ active: route.path === '/' }"
           @click="navigateTo('/')"
         >
-          <el-icon size="18"><Download /></el-icon>
+          <Download :size="18" :stroke-width="1.8" />
           <span>下载列表</span>
-        </div>
-        <div
+        </button>
+        <button
           class="nav-item"
           :class="{ active: route.path === '/settings' }"
           @click="navigateTo('/settings')"
         >
-          <el-icon size="18"><Setting /></el-icon>
+          <Settings :size="18" :stroke-width="1.8" />
           <span>设置</span>
-        </div>
+        </button>
       </nav>
+
+      <div class="sidebar-footer">
+        <span class="version-text">v0.1.0</span>
+      </div>
     </aside>
+
     <main class="main-content">
       <router-view />
     </main>
+
+    <ToastContainer />
   </div>
 </template>
 
@@ -48,9 +65,9 @@ function navigateTo(path: string) {
 }
 
 .sidebar {
-  width: 180px;
-  background: var(--el-bg-color-page);
-  border-right: 1px solid var(--el-border-color-lighter);
+  width: 200px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -58,21 +75,35 @@ function navigateTo(path: string) {
 }
 
 .sidebar-logo {
-  padding: 20px 16px 16px;
-  text-align: center;
+  padding: 24px 20px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, var(--accent), #6366F1);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
 }
 
 .logo-text {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
-  color: var(--el-color-primary);
-  letter-spacing: 1px;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
 }
 
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   padding: 0 8px;
   -webkit-app-region: no-drag;
 }
@@ -80,23 +111,39 @@ function navigateTo(path: string) {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  font-size: 14px;
-  color: var(--el-text-color-regular);
-  transition: all 0.2s;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  transition: all var(--transition-normal);
   user-select: none;
 }
 
 .nav-item:hover {
-  background: var(--el-fill-color-light);
+  background: var(--bg-card);
+  color: var(--text-primary);
 }
 
 .nav-item.active {
-  background: var(--el-color-primary-light-9);
-  color: var(--el-color-primary);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 20px;
+}
+
+.version-text {
+  font-size: 11px;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
@@ -105,5 +152,6 @@ function navigateTo(path: string) {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  background: var(--bg-base);
 }
 </style>
