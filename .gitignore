@@ -54,3 +54,22 @@ Desktop.ini
 *.tmp
 *.temp
 .cache/
+
+# Electron builder output
+*.AppImage
+*.deb
+*.rpm
+*.snap
+*.dmg
+*.exe
+*.zip
+coverage/
+*.pid
+*.seed
+*.pid.lock
+.eslintcache
+.parcel-cache
+.next
+.nuxt
+.serverless
+.fusebox

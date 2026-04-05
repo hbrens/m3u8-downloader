@@ -16,11 +16,19 @@ export interface ParsedTask {
 
 export function parseProtocolUrl(protocolUrl: string): ParsedTask | null {
   try {
-    const prefix = 'ytdlp://'
-    if (!protocolUrl.startsWith(prefix)) return null
+    const prefix = 'm3u8dl://'
+    if (!protocolUrl.startsWith(prefix)) {
+      console.log('[Protocol] URL does not start with prefix:', prefix, 'got:', protocolUrl.slice(0, 50))
+      return null
+    }
 
-    const base64Part = protocolUrl.slice(prefix.length)
-    const decoded = Buffer.from(base64Part, 'base64').toString('utf-8')
+    // 移除前缀，直接解析明文参数
+    const argsStr = protocolUrl.slice(prefix.length)
+    console.log('[Protocol] Raw args string:', argsStr.slice(0, 200))
+
+    // URL decode (处理 %XX 编码)
+    const decoded = decodeURIComponent(argsStr)
+    console.log('[Protocol] Decoded:', decoded.slice(0, 200))
 
     return parseArgs(decoded)
   } catch (err) {
@@ -47,6 +55,7 @@ function parseArgs(argsStr: string): ParsedTask {
   }
 
   const tokens = tokenize(argsStr)
+  console.log('[Protocol] Tokens:', tokens)
 
   let i = 0
   while (i < tokens.length) {
@@ -56,7 +65,7 @@ function parseArgs(argsStr: string): ParsedTask {
       task.saveName = tokens[++i] || ''
     } else if (token === '--save-dir' || token === '--workDir') {
       task.savePath = tokens[++i] || ''
-    } else if (token === '--headers' || token === '--header') {
+    } else if (token === '--headers' || token === '--header' || token === '-H') {
       const headerVal = tokens[++i] || ''
       const colonIdx = headerVal.indexOf(':')
       if (colonIdx > 0) {
@@ -81,6 +90,17 @@ function parseArgs(argsStr: string): ParsedTask {
     }
   }
 
+  // 检查是否解析到 URL
+  if (!task.url) {
+    console.log('[Protocol] Warning: No URL found in tokens')
+    // 如果没有找到 URL，把整个字符串当作 URL（用于调试）
+    if (tokens.length > 0) {
+      task.url = tokens[0].replace(/^["']|["']$/g, '')
+      console.log('[Protocol] Using first token as URL:', task.url.slice(0, 100))
+    }
+  }
+
+  console.log('[Protocol] Parsed task:', JSON.stringify(task, null, 2).slice(0, 500))
   return task
 }
 

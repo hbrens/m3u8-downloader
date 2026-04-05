@@ -30,6 +30,9 @@ contextBridge.exposeInMainWorld('api', {
   onAddTask: (callback: (task: any) => void) => {
     ipcRenderer.on('add-task', (_event, task) => callback(task))
   },
+  onLaunchInfo: (callback: (info: any) => void) => {
+    ipcRenderer.on('launch-info', (_event, info) => callback(info))
+  },
   onDownloadProgress: (callback: (progress: any) => void) => {
     ipcRenderer.on('download-progress', (_event, progress) => callback(progress))
   },

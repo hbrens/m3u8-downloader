@@ -3,15 +3,28 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useDownloadStore, type Task } from '../stores/download'
 import AddTaskDialog from '../components/AddTaskDialog.vue'
 import TaskItem from '../components/TaskItem.vue'
+import { ElNotification } from 'element-plus'
 
 const store = useDownloadStore()
 const showAddDialog = ref(false)
 const filterStatus = ref<string>('all')
+const debugInfo = ref<string>('等待协议数据...')
 
 onMounted(async () => {
   await store.loadTasks()
 
+  // 显示启动参数调试用
+  const argv = (window as any).process?.argv || []
+  debugInfo.value = `启动参数: ${JSON.stringify(argv)}`
+
   window.api.onAddTask((task: Task) => {
+    debugInfo.value = `收到任务: ${JSON.stringify(task).slice(0, 200)}`
+    ElNotification({
+      title: '收到协议任务',
+      message: `URL: ${task.url?.slice(0, 50) || 'empty'}...`,
+      type: 'success',
+      duration: 5000
+    })
     store.addTask(task)
   })
 
@@ -45,6 +58,32 @@ function handleClearCompleted() {
 function handleClearAll() {
   store.clearAll()
 }
+
+function testProtocol() {
+  const testUrl = 'm3u8dl://"https://example.com/video.m3u8" --save-name "test"'
+  debugInfo.value = `测试协议: ${testUrl}`
+  const testTask = {
+    id: Date.now().toString(),
+    url: 'https://example.com/video.m3u8',
+    saveName: 'test',
+    savePath: '',
+    headers: {},
+    rawArgs: '',
+    status: 'pending' as const,
+    progress: 0,
+    speed: '',
+    eta: '',
+    fileSize: '',
+    error: '',
+    createdAt: Date.now()
+  }
+  store.addTask(testTask)
+  ElNotification({
+    title: '测试任务已添加',
+    message: '手动测试成功',
+    type: 'success'
+  })
+}
 </script>
 
 <template>
@@ -63,6 +102,9 @@ function handleClearAll() {
         <el-button @click="handleCancelAll" :disabled="store.downloadingTasks.length === 0">
           <el-icon><VideoPause /></el-icon>
           全部暂停
+        </el-button>
+        <el-button type="warning" size="small" @click="testProtocol">
+          测试协议
         </el-button>
       </div>
       <div class="toolbar-right">
@@ -89,7 +131,10 @@ function handleClearAll() {
       </div>
     </div>
 
-    <!-- Task count summary -->
+    <!-- Debug info -->
+    <div style="background: #f0f0f0; padding: 8px; font-size: 11px; font-family: monospace; margin-bottom: 8px; max-height: 60px; overflow: auto;">
+      {{ debugInfo }}
+    </div>
     <div class="summary">
       <span>共 {{ store.tasks.length }} 个任务</span>
       <span v-if="store.downloadingTasks.length > 0" class="summary-active">
