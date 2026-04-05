@@ -106,11 +106,11 @@ function openSaveFolder() {
     <el-divider />
     <h3>协议注册</h3>
     <p class="protocol-desc">
-      注册 <code>ytdlp://</code> 自定义协议后，猫抓浏览器扩展可通过该协议拉起本应用并自动添加下载任务。
+      注册 <code>m3u8dl://</code> 自定义协议后，猫抓浏览器扩展可通过该协议拉起本应用并自动添加下载任务。
     </p>
 
     <div class="protocol-actions">
-      <el-button type="success" @click="handleRegister">注册 ytdlp:// 协议</el-button>
+      <el-button type="success" @click="handleRegister">注册 m3u8dl:// 协议</el-button>
       <el-button type="danger" plain @click="handleUnregister">取消注册</el-button>
     </div>
 
@@ -120,7 +120,7 @@ function openSaveFolder() {
     <div class="hint-box">
       <p>在猫抓扩展的「自定义协议」设置中：</p>
       <ul>
-        <li><strong>协议名：</strong><code>ytdlp</code></li>
+        <li><strong>协议名：</strong><code>m3u8dl</code></li>
         <li><strong>参数模板：</strong></li>
       </ul>
       <el-input
@@ -130,7 +130,7 @@ function openSaveFolder() {
         model-value='"${url}" --save-name "${title}" ${referer|exists:&apos;--headers "Referer:*"&apos;}'
       />
       <p style="margin-top: 8px; color: var(--el-text-color-secondary); font-size: 13px;">
-        猫抓会将参数 base64 编码后通过 <code>ytdlp://&lt;base64&gt;</code> 协议发送给本应用。
+        猫抓会将参数 base64 编码后通过 <code>m3u8dl://&lt;base64&gt;</code> 协议发送给本应用。
       </p>
     </div>
   </div>

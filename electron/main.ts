@@ -209,7 +209,7 @@ if (!gotTheLock) {
       win.show()
       win.focus()
     }
-    const protocolUrl = commandLine.find((arg) => arg.startsWith('m3u8dl://') || arg.startsWith('m3u8dl:'))
+    const protocolUrl = commandLine.map((arg) => arg.replace(/^['"]|['"]$/g, '')).find((arg) => arg.startsWith('m3u8dl://') || arg.startsWith('m3u8dl:'))
     log('[Second Instance] Found protocol URL:', protocolUrl)
     if (protocolUrl) {
       handleProtocolUrl(protocolUrl)
@@ -225,7 +225,7 @@ if (!gotTheLock) {
     const launchArgs = process.argv.slice(1)
     log('[Startup] Args:', launchArgs)
     
-    const protocolUrl = launchArgs.find((arg) => arg.startsWith('m3u8dl://') || arg.startsWith('m3u8dl:'))
+    const protocolUrl = launchArgs.map((arg) => arg.replace(/^['"]|['"]$/g, '')).find((arg) => arg.startsWith('m3u8dl://') || arg.startsWith('m3u8dl:'))
     log('[Startup] Found protocol URL:', protocolUrl)
     
     // Send launch info to renderer for debugging

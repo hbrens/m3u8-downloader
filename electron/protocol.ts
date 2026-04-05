@@ -16,6 +16,9 @@ export interface ParsedTask {
 
 export function parseProtocolUrl(protocolUrl: string): ParsedTask | null {
   try {
+    // Strip surrounding quotes (browser/OS may wrap the URL in quotes)
+    protocolUrl = protocolUrl.replace(/^['"]|['"]$/g, '')
+
     // Support multiple URL formats:
     // 1. m3u8dl://... (normal)
     // 2. m3u8dl:%2F%2F... (URL-encoded from command line)

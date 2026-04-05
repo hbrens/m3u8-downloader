@@ -4,8 +4,8 @@ import { writeFileSync, unlinkSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { homedir } from 'node:os'
 
-const PROTOCOL = 'ytdlp'
-const DESKTOP_FILENAME = 'ht-dlp-ui-handler.desktop'
+const PROTOCOL = 'm3u8dl'
+const DESKTOP_FILENAME = 'ht-dlp-ui-m3u8dl.desktop'
 
 function getDesktopFilePath(): string {
   return path.join(homedir(), '.local', 'share', 'applications', DESKTOP_FILENAME)
@@ -27,8 +27,8 @@ export function registerProtocol(): { success: boolean; message: string } {
       : getExecPath() + ' %u'
 
     const desktopEntry = `[Desktop Entry]
-Name=HT-DLP UI
-Comment=yt-dlp Download Manager
+Name=HT-DLP-UI m3u8dl Handler
+Comment=m3u8dl Download Handler
 Exec=${app.isPackaged ? `"${process.execPath}" "%u"` : execPath}
 Terminal=false
 Type=Application

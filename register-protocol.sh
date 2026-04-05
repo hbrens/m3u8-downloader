@@ -53,7 +53,7 @@ register_mime() {
     local desktop_path="$HOME/.local/share/applications/$DESKTOP_FILE_NAME"
     
     # 使用 xdg-mime 注册协议
-    xdg-mime default "$DESKTOP_FILE_NAME" x-scheme-handler/ytdlp 2>/dev/null || {
+    xdg-mime default "$DESKTOP_FILE_NAME" x-scheme-handler/m3u8dl 2>/dev/null || {
         # 如果 xdg-mime 失败，手动更新 mimeapps.list
         local mimeapps_dir="$HOME/.config"
         local mimeapps_file="$mimeapps_dir/mimeapps.list"
