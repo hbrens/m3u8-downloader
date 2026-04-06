@@ -52,10 +52,21 @@ export class DownloadManager {
 
     const args: string[] = []
 
-    // Output template
+    // Output template - use .mp4 directly for m3u8 streams
     const savePath = task.savePath || (this.store.get('savePath') as string) || '.'
-    const saveName = task.saveName || '%(title)s'
-    args.push('-o', `${savePath}/${saveName}.%(ext)s`)
+    let saveName = (task.saveName || '%(title)s').replace(/[<>|:"*?\/\s\(\)\[\]{}&;$@!`'\\]/g, '_')
+    // Truncate to max 200 bytes (Linux limit is 255 bytes, leave room for .mp4.ytdl suffix)
+    const encoder = new TextEncoder()
+    let encoded = encoder.encode(saveName)
+    if (encoded.length > 200) {
+      // Find the byte index where we can cut (don't cut in middle of a multi-byte char)
+      let cutAt = 200
+      while (cutAt > 0 && (encoded[cutAt] & 0xC0) === 0x80) {
+        cutAt-- // Skip continuation bytes
+      }
+      saveName = new TextDecoder().decode(encoded.slice(0, cutAt))
+    }
+    args.push('-o', `${savePath}/${saveName}.mp4`)
 
     // Headers
     if (task.headers) {
@@ -68,10 +79,13 @@ export class DownloadManager {
     args.push('--newline')
     args.push('--no-colors')
 
+    // Force mp4 output format for m3u8 streams
+    args.push('--merge-output-format', 'mp4')
+
     // URL must be last
     args.push(task.url)
 
-    console.log(`[yt-dlp] ${this.ytdlpPath} ${args.join(' ')}`)
+    console.log(`[yt-dlp] ${this.ytdlpPath} ${args.map(a => a.includes(' ') ? `"${a}"` : a).join(' ')}`)
 
     const proc = spawn(this.ytdlpPath, args, {
       stdio: ['ignore', 'pipe', 'pipe']
