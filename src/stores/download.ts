@@ -21,7 +21,7 @@ export interface Task {
 
 export const useDownloadStore = defineStore('download', () => {
   const tasks = ref<Task[]>([])
-  // FIFO queue for startAll - tracks task IDs in order
+  // FIFO queue for tasks waiting to be submitted to the main process
   const startAllQueue = ref<string[]>([])
 
   const pendingTasks = computed(() => tasks.value.filter(t => t.status === 'pending'))
@@ -47,6 +47,20 @@ export const useDownloadStore = defineStore('download', () => {
     await window.api.saveTasks(tasks.value)
   }
 
+  function isStartableStatus(status: Task['status']): boolean {
+    return status === 'pending' || status === 'failed' || status === 'cancelled'
+  }
+
+  function removeFromQueue(taskId: string): void {
+    startAllQueue.value = startAllQueue.value.filter(id => id !== taskId)
+  }
+
+  function enqueueTask(taskId: string): void {
+    if (!startAllQueue.value.includes(taskId)) {
+      startAllQueue.value.push(taskId)
+    }
+  }
+
   function addTask(task: Task): void {
     // Check for duplicate URL
     const existing = tasks.value.find(t => t.url === task.url && t.status !== 'completed')
@@ -55,12 +69,14 @@ export const useDownloadStore = defineStore('download', () => {
     }
     tasks.value.push(task)
     persistTasks()
+    void startTask(task.id)
   }
 
   function removeTask(taskId: string): void {
     const idx = tasks.value.findIndex(t => t.id === taskId)
     if (idx !== -1) {
       const task = tasks.value[idx]
+      removeFromQueue(taskId)
       if (task.status === 'downloading') {
         window.api.cancelDownload(taskId)
       }
@@ -71,23 +87,46 @@ export const useDownloadStore = defineStore('download', () => {
 
   async function startTask(taskId: string): Promise<void> {
     const task = tasks.value.find(t => t.id === taskId)
-    if (task && (task.status === 'pending' || task.status === 'failed' || task.status === 'cancelled')) {
-      task.status = 'downloading'
-      task.progress = 0
-      task.error = ''
-      task.speed = ''
-      task.eta = ''
-      // Must convert reactive proxy to plain object for IPC serialization
-      const plainTask = JSON.parse(JSON.stringify(toRaw(task)))
-      await window.api.startDownload(plainTask)
-      persistTasks()
+    if (!task || !isStartableStatus(task.status)) {
+      return
     }
+
+    if (downloadingTasks.value.length > 0) {
+      enqueueTask(taskId)
+      persistTasks()
+      return
+    }
+
+    removeFromQueue(taskId)
+    task.status = 'downloading'
+    task.progress = 0
+    task.error = ''
+    task.speed = ''
+    task.eta = ''
+    // Must convert reactive proxy to plain object for IPC serialization
+    const plainTask = JSON.parse(JSON.stringify(toRaw(task)))
+    await window.api.startDownload(plainTask)
+    persistTasks()
   }
 
   async function cancelTask(taskId: string): Promise<void> {
     const task = tasks.value.find(t => t.id === taskId)
-    if (task && task.status === 'downloading') {
+    if (!task) {
+      return
+    }
+
+    removeFromQueue(taskId)
+
+    if (task.status === 'downloading') {
       await window.api.cancelDownload(taskId)
+      task.status = 'cancelled'
+      task.speed = ''
+      task.eta = ''
+      persistTasks()
+      return
+    }
+
+    if (isStartableStatus(task.status)) {
       task.status = 'cancelled'
       task.speed = ''
       task.eta = ''
@@ -129,26 +168,48 @@ export const useDownloadStore = defineStore('download', () => {
   function startAll(): void {
     const toStart = tasks.value.filter(t => t.status === 'pending' || t.status === 'failed' || t.status === 'cancelled')
     if (toStart.length === 0) return
-    // Submit only the first one; rest wait in queue
-    startAllQueue.value = toStart.slice(1).map(t => t.id)
-    startTask(toStart[0].id)
+
+    for (const task of toStart) {
+      enqueueTask(task.id)
+    }
+
+    const activeTask = tasks.value.find(t => t.status === 'downloading')
+    if (!activeTask) {
+      void _startNextInQueue()
+    } else {
+      persistTasks()
+    }
   }
 
-  function _startNextInQueue(): void {
+  async function _startNextInQueue(): Promise<void> {
     if (startAllQueue.value.length === 0) return
     const nextId = startAllQueue.value.shift()!
     const task = tasks.value.find(t => t.id === nextId)
-    if (task && (task.status === 'pending' || task.status === 'failed' || task.status === 'cancelled')) {
-      startTask(nextId)
+    if (task && isStartableStatus(task.status)) {
+      await startTask(nextId)
     } else {
-      _startNextInQueue()
+      await _startNextInQueue()
     }
   }
 
   function cancelAll(): void {
+    const queuedIds = [...startAllQueue.value]
+    startAllQueue.value = []
+
+    queuedIds.forEach((taskId) => {
+      const task = tasks.value.find(t => t.id === taskId)
+      if (task && isStartableStatus(task.status)) {
+        task.status = 'cancelled'
+        task.speed = ''
+        task.eta = ''
+      }
+    })
+
     tasks.value
       .filter(t => t.status === 'downloading')
       .forEach(t => cancelTask(t.id))
+
+    persistTasks()
   }
 
   function clearCompleted(): void {
@@ -157,6 +218,7 @@ export const useDownloadStore = defineStore('download', () => {
   }
 
   function clearAll(): void {
+    startAllQueue.value = []
     tasks.value
       .filter(t => t.status === 'downloading')
       .forEach(t => window.api.cancelDownload(t.id))
