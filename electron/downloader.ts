@@ -79,6 +79,9 @@ export class DownloadManager {
     args.push('--newline')
     args.push('--no-colors')
 
+    // Concurrent fragment downloads for m3u8 streams
+    args.push('-N', '3')
+
     // Force mp4 output format for m3u8 streams
     args.push('--merge-output-format', 'mp4')
 
