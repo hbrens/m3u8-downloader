@@ -34,11 +34,6 @@ function openFolder() {
   }
 }
 
-function truncateUrl(url: string, max = 80): string {
-  if (url.length <= max) return url
-  return url.substring(0, max) + '...'
-}
-
 function confirmDelete() {
   showConfirm.value = true
 }
@@ -112,16 +107,14 @@ function executeDelete() {
       </div>
     </div>
 
-    <div class="task-url">{{ truncateUrl(task.url) }}</div>
-
     <!-- Progress bar -->
-    <div class="task-progress" v-if="task.status === 'downloading' || task.progress > 0">
+    <div class="task-progress" v-if="task.status === 'downloading'">
       <div class="progress-bar">
         <div
           class="progress-fill"
           :style="{
             width: Math.min(task.progress, 100) + '%',
-            '--progress-color': task.status === 'completed' ? 'var(--green)' : task.status === 'failed' ? 'var(--red)' : 'var(--accent)'
+            '--progress-color': 'var(--accent)'
           }"
         />
       </div>
@@ -150,7 +143,7 @@ function executeDelete() {
   border: 1px solid var(--border);
   border-left: 3px solid var(--status-border);
   border-radius: var(--radius-lg);
-  padding: 14px 16px;
+  padding: 4px 14px;
   transition: all var(--transition-normal);
 }
 
@@ -169,7 +162,7 @@ function executeDelete() {
 .task-name {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -295,17 +288,8 @@ function executeDelete() {
   background: #DC2626;
 }
 
-.task-url {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 6px;
-  word-break: break-all;
-  font-family: var(--font-mono);
-  letter-spacing: -0.2px;
-}
-
 .task-progress {
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .progress-bar {
@@ -338,8 +322,8 @@ function executeDelete() {
 
 .progress-info {
   display: flex;
-  gap: 16px;
-  margin-top: 6px;
+  gap: 12px;
+  margin-top: 4px;
   align-items: center;
   flex-wrap: wrap;
 }
@@ -370,7 +354,7 @@ function executeDelete() {
 }
 
 .task-error {
-  margin-top: 8px;
+  margin-top: 4px;
   font-size: 12px;
   color: var(--red);
   display: flex;
