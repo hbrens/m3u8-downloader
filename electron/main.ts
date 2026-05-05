@@ -67,6 +67,7 @@ function createWindow(): void {
     minHeight: 500,
     title: 'HT-DLP UI',
     icon: path.join(process.env.VITE_PUBLIC, 'electron-vite.svg'),
+    autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.mjs'),
     },
