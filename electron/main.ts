@@ -51,6 +51,13 @@ let win: BrowserWindow | null = null
 let tray: Tray | null = null
 let downloadManager: DownloadManager
 
+function activateWindow(): void {
+  if (!win) return
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+}
+
 // --- Window ---
 function createWindow(): void {
   win = new BrowserWindow({
@@ -70,7 +77,13 @@ function createWindow(): void {
     if (!isQuitting) {
       e.preventDefault()
       win?.hide()
+      log('[Window] Hidden instead of closed')
     }
+  })
+
+  win.on('closed', () => {
+    log('[Window] Closed event fired')
+    win = null
   })
 
   if (VITE_DEV_SERVER_URL) {
@@ -82,19 +95,39 @@ function createWindow(): void {
 
 // --- Tray ---
 function createTray(): void {
-  const icon = nativeImage.createFromPath(
-    path.join(process.env.VITE_PUBLIC, 'electron-vite.svg')
-  )
-  tray = new Tray(icon.resize({ width: 16, height: 16 }))
+  // Linux 托盘通常不支持 SVG，优先使用 PNG
+  let iconPath = path.join(process.env.VITE_PUBLIC, 'icon.png')
+  let icon = nativeImage.createFromPath(iconPath)
+
+  if (icon.isEmpty()) {
+    iconPath = path.join(process.env.VITE_PUBLIC, 'electron-vite.svg')
+    icon = nativeImage.createFromPath(iconPath)
+  }
+
+  const trayIcon = icon.resize({ width: 32, height: 32 })
+  log('[Tray] Icon:', iconPath, 'size:', trayIcon.getSize())
+
+  try {
+    tray = new Tray(trayIcon)
+    log('[Tray] Tray created successfully')
+  } catch (e) {
+    log('[Tray] Failed to create tray:', e)
+    return
+  }
+
   const contextMenu = Menu.buildFromTemplate([
     {
       label: '显示主窗口',
-      click: () => { win?.show(); win?.focus() }
+      click: () => {
+        log('[Tray] Show window clicked')
+        activateWindow()
+      }
     },
     { type: 'separator' },
     {
       label: '退出',
       click: () => {
+        log('[Tray] Quit clicked')
         isQuitting = true
         app.quit()
       }
@@ -102,7 +135,11 @@ function createTray(): void {
   ])
   tray.setToolTip('HT-DLP UI')
   tray.setContextMenu(contextMenu)
-  tray.on('double-click', () => { win?.show(); win?.focus() })
+  tray.on('double-click', () => {
+    log('[Tray] Double clicked')
+    activateWindow()
+  })
+  log('[Tray] Context menu set')
 }
 
 // --- Protocol ---
@@ -117,8 +154,7 @@ function handleProtocolUrl(url: string): void {
     if (win) {
       log('[Protocol] Sending add-task to renderer')
       win.webContents.send('add-task', task)
-      win.show()
-      win.focus()
+      activateWindow()
     } else {
       log('[Protocol] Window not available!')
     }
@@ -204,11 +240,7 @@ if (!gotTheLock) {
 } else {
   app.on('second-instance', (_event, commandLine) => {
     log('[Second Instance] Command line:', commandLine)
-    if (win) {
-      if (win.isMinimized()) win.restore()
-      win.show()
-      win.focus()
-    }
+    activateWindow()
     const protocolUrl = commandLine.map((arg) => arg.replace(/^['"]|['"]$/g, '')).find((arg) => arg.startsWith('m3u8dl://') || arg.startsWith('m3u8dl:'))
     log('[Second Instance] Found protocol URL:', protocolUrl)
     if (protocolUrl) {
@@ -271,10 +303,17 @@ if (!gotTheLock) {
     handleProtocolUrl(url)
   })
 
+  // 在 Linux 上，隐藏窗口不应触发退出
   app.on('window-all-closed', () => {
-    if (process.platform !== 'darwin') {
+    log('[App] window-all-closed event, isQuitting:', isQuitting, 'win:', !!win)
+    // 只有在真正退出时才 quit，否则保持托盘运行
+    if (isQuitting) {
       app.quit()
-      win = null
     }
+  })
+
+  app.on('before-quit', () => {
+    log('[App] before-quit event')
+    isQuitting = true
   })
 }
