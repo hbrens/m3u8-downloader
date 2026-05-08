@@ -69,7 +69,11 @@ export const useDownloadStore = defineStore('download', () => {
     }
     tasks.value.push(task)
     persistTasks()
-    void startTask(task.id)
+    // Only auto-queue if there's an active download
+    if (downloadingTasks.value.length > 0) {
+      enqueueTask(task.id)
+      persistTasks()
+    }
   }
 
   function removeTask(taskId: string): void {

@@ -10,9 +10,12 @@ const showAddDialog = ref(false)
 const filterStatus = ref<string>('all')
 const showMoreMenu = ref(false)
 const showFilterDropdown = ref(false)
+const showConcurrentDropdown = ref(false)
+const concurrentFragments = ref(3)
 
 onMounted(async () => {
   await store.loadTasks()
+  loadSettings()
 
   window.api.onAddTask((task: Task) => {
     store.addTask(task)
@@ -31,6 +34,19 @@ onUnmounted(() => {
   window.api.removeAllListeners('download-progress')
   document.removeEventListener('click', closeMenus)
 })
+
+async function loadSettings() {
+  const settings = await window.api.getSettings()
+  concurrentFragments.value = settings.concurrentFragments || 3
+}
+
+async function saveConcurrentFragments(value: number) {
+  concurrentFragments.value = value
+  showConcurrentDropdown.value = false
+  const settings = await window.api.getSettings()
+  settings.concurrentFragments = value
+  await window.api.saveSettings(settings)
+}
 
 const filteredTasks = computed(() => {
   if (filterStatus.value === 'all') return store.tasks
@@ -65,11 +81,20 @@ function toggleFilterDropdown(e: Event) {
   e.stopPropagation()
   showFilterDropdown.value = !showFilterDropdown.value
   showMoreMenu.value = false
+  showConcurrentDropdown.value = false
+}
+
+function toggleConcurrentDropdown(e: Event) {
+  e.stopPropagation()
+  showConcurrentDropdown.value = !showConcurrentDropdown.value
+  showMoreMenu.value = false
+  showFilterDropdown.value = false
 }
 
 function closeMenus() {
   showMoreMenu.value = false
   showFilterDropdown.value = false
+  showConcurrentDropdown.value = false
 }
 
 const filterOptions = [
@@ -106,8 +131,38 @@ const filterOptions = [
           <Pause :size="16" :stroke-width="2" />
           全部暂停
         </button>
+        <button
+          class="btn btn-ghost"
+          @click="handleClearCompleted"
+          :disabled="store.completedTasks.length === 0"
+        >
+          <CheckCircle2 :size="16" :stroke-width="2" />
+          清除已完成
+        </button>
       </div>
       <div class="toolbar-right">
+        <!-- Concurrent fragments select -->
+        <div class="concurrent-select" @click.stop>
+          <button class="btn btn-ghost concurrent-trigger" @click="toggleConcurrentDropdown">
+            <span class="concurrent-label">并发</span>
+            <span class="concurrent-value">{{ concurrentFragments }}</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <Transition name="dropdown">
+            <div v-if="showConcurrentDropdown" class="dropdown-menu">
+              <button
+                v-for="n in [1, 2, 3]"
+                :key="n"
+                class="dropdown-item"
+                :class="{ active: concurrentFragments === n }"
+                @click="saveConcurrentFragments(n)"
+              >
+                {{ n }}
+              </button>
+            </div>
+          </Transition>
+        </div>
+
         <!-- Filter select -->
         <div class="filter-select" @click.stop>
           <button class="btn btn-ghost filter-trigger" @click="toggleFilterDropdown">
@@ -136,11 +191,6 @@ const filterOptions = [
           </button>
           <Transition name="dropdown">
             <div v-if="showMoreMenu" class="dropdown-menu dropdown-menu-right">
-              <button class="dropdown-item" @click="handleClearCompleted">
-                <CheckCircle2 :size="14" :stroke-width="2" />
-                清除已完成
-              </button>
-              <div class="dropdown-divider"></div>
               <button class="dropdown-item dropdown-item-danger" @click="handleClearAll">
                 清除全部
               </button>
@@ -324,6 +374,26 @@ const filterOptions = [
 /* Custom filter dropdown */
 .filter-select {
   position: relative;
+}
+
+.concurrent-select {
+  position: relative;
+}
+
+.concurrent-trigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.concurrent-label {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.concurrent-value {
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .dropdown-menu {

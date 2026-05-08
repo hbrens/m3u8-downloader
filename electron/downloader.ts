@@ -18,6 +18,7 @@ export class DownloadManager {
   private processes: Map<string, ChildProcess> = new Map()
   private store: any
   private ytdlpPath: string
+  private concurrentFragments: number
   private maxConcurrent = 1
   private activeCount = 0
   private queue: Array<{ task: ParsedTask; callback: (p: DownloadProgress) => void }> = []
@@ -25,12 +26,15 @@ export class DownloadManager {
   constructor(store: any) {
     this.store = store
     this.ytdlpPath = (store.get('ytdlpPath') as string) || 'yt-dlp'
+    this.concurrentFragments = (store.get('concurrentFragments') as number) || 3
   }
 
   updateSettings(settings: {
     ytdlpPath: string
+    concurrentFragments: number
   }): void {
     this.ytdlpPath = settings.ytdlpPath || 'yt-dlp'
+    this.concurrentFragments = settings.concurrentFragments || 3
   }
 
   startDownload(
@@ -80,7 +84,7 @@ export class DownloadManager {
     args.push('--no-colors')
 
     // Concurrent fragment downloads for m3u8 streams
-    args.push('-N', '3')
+    args.push('-N', String(this.concurrentFragments))
 
     // Force mp4 output format for m3u8 streams
     args.push('--merge-output-format', 'mp4')

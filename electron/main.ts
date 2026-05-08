@@ -43,6 +43,7 @@ const store = new Store({
   defaults: {
     savePath: path.join(app.getPath('downloads'), 'ht-dlp'),
     ytdlpPath: 'yt-dlp',
+    concurrentFragments: 3,
     tasks: [] as any[]
   }
 })
@@ -168,12 +169,14 @@ function setupIpc(): void {
 
   ipcMain.handle('get-settings', () => ({
     savePath: store.get('savePath'),
-    ytdlpPath: store.get('ytdlpPath')
+    ytdlpPath: store.get('ytdlpPath'),
+    concurrentFragments: store.get('concurrentFragments')
   }))
 
   ipcMain.handle('save-settings', (_e, settings) => {
     store.set('savePath', settings.savePath)
     store.set('ytdlpPath', settings.ytdlpPath)
+    store.set('concurrentFragments', settings.concurrentFragments)
     downloadManager.updateSettings(settings)
     return true
   })
