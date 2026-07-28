@@ -1,4 +1,6 @@
-# AGENTS.md - ht-dlp-ui
+# AGENTS.md
+
+This file provides guidance to Qoder (qoder.com) when working with code in this repository.
 
 High-signal guidance for agents working in this repository. Only includes facts that would be hard to discover.
 
@@ -13,7 +15,7 @@ High-signal guidance for agents working in this repository. Only includes facts 
 ## Developer Commands
 
 ```bash
-npm install        # Install dependencies
+npm install        # Install dependencies (lock files are gitignored on purpose)
 npm run dev        # Start Vite dev server (renderer only, Electron not launched)
 npm run build      # Full production build: vue-tsc && vite build && electron-builder
 npm run preview    # Vite preview (renderer only)
@@ -23,7 +25,9 @@ npm run preview    # Vite preview (renderer only)
 
 **No `npm run dev` for Electron**: The dev script only starts Vite dev server (renderer only). Electron is not launched. To develop with Electron:
 1. Run `npm run dev` to start Vite dev server
-2. In another terminal, run the built Electron app or use the `run-with-log.sh` script in the project root
+2. In another terminal, run the built Electron app or use the `run-with-log.sh` script in the project root (runs `release/0.0.0/linux-unpacked/ht-dlp-ui` with console output)
+
+**Main process logging**: `electron/main.ts` has a `log()` helper that appends to `app.log` in userData (`~/.config/ht-dlp-ui/app.log`) in addition to console. Use it (not bare `console.log`) for anything that needs to be debuggable in packaged builds.
 
 ## Architecture
 
@@ -47,6 +51,8 @@ npm run preview    # Vite preview (renderer only)
 
 **State flow**: Pinia store in renderer ↔ `window.api.saveTasks()`/`loadTasks()` ↔ electron-store (JSON file in userData). Tasks persist across restarts. Download state resets from 'downloading' to 'pending' on reload.
 
+**Settings storage**: electron-store keys with defaults in `electron/main.ts`: `savePath` (default `~/Downloads/ht-dlp`), `ytdlpPath` (default `yt-dlp`), `concurrentFragments` (default 3), `tasks`. The concurrent-fragments selector (1–3) lives in the DownloadList toolbar, not the Settings page; both views call the same `save-settings` IPC handler, and `Settings.vue` spreads `getSettings()` into its local state so a save from either view carries all keys.
+
 **Vue Router**: Uses `createMemoryHistory()` (not HTML5 history) - appropriate for Electron apps.
 
 ## Key Constraints
@@ -57,8 +63,9 @@ npm run preview    # Vite preview (renderer only)
 - **No test framework**: No Vitest, Jest, or any test tooling configured. No test files exist.
 - **No linter/formatter**: No ESLint, no Prettier. TypeScript strict mode is the only enforcement.
 - **Dark theme only**: UI uses CSS custom properties in `src/style.css`. No theme toggle.
-- **Sequential downloads**: DownloadManager enforces max 1 concurrent download (FIFO queue).
+- **Sequential downloads**: DownloadManager enforces max 1 concurrent download (FIFO queue). Fragment-level concurrency within a task is separate (yt-dlp `-N`, configurable 1–3).
 - **Single instance lock**: Second app launch forwards `m3u8dl://` URL to existing instance, then quits.
+- **Forced MP4 output**: `electron/downloader.ts` sanitizes save names (illegal chars → `_`, truncated to 200 bytes UTF-8-safely) and always passes `-o ….mp4` + `--merge-output-format mp4`.
 
 ## Build Configuration
 
@@ -99,7 +106,7 @@ The app registers as handler for `m3u8dl://` protocol. Extension config:
 
 **Vite config**: Uses `vite-plugin-electron/simple` which compiles `electron/main.ts` to `dist-electron/main.js` and `electron/preload.ts` to `dist-electron/preload.mjs`.
 
-**App behavior**: Closing window minimizes to tray (not quit). Use tray menu "退出" to exit. `isQuitting` flag controls actual quit.
+**App behavior**: Closing window minimizes to tray (not quit). Use tray menu "退出" to exit. `isQuitting` flag controls actual quit. Window uses `autoHideMenuBar`; tray icon prefers `public/icon.png` (Linux tray doesn't render SVG).
 
 ## References
 

@@ -16,6 +16,8 @@ Linux 桌面端的 yt-dlp 下载管理器，提供图形界面控制和任务管
 - **下载管理**：添加、开始、取消、删除、重试任务
 - **实时进度**：显示下载进度、速度、ETA、分片进度
 - **顺序队列**：任务按添加顺序依次下载
+- **并发分片**：m3u8 分片并发下载（工具栏可选 1~3，传给 yt-dlp `-N`）
+- **统一 MP4 输出**：自动清理非法文件名、截断超长文件名，强制合并为 MP4
 - **任务持久化**：任务列表自动保存，重启不丢失
 - **任务筛选**：按状态筛选（等待中、下载中、已完成、失败）
 - **系统托盘**：最小化到托盘，后台运行
@@ -31,14 +33,25 @@ Linux 桌面端的 yt-dlp 下载管理器，提供图形界面控制和任务管
 
 ```bash
 npm install
-npm run dev
+npm run dev        # 仅启动 Vite 开发服务器（渲染进程），不会拉起 Electron
 ```
+
+完整运行 Electron 应用需先打包，再用项目根目录的脚本启动（带控制台日志输出）：
+
+```bash
+npm run build
+./run-with-log.sh
+```
+
+主进程日志同时写入 `~/.config/ht-dlp-ui/app.log`。
 
 ## 打包
 
 ```bash
-npm run build
+npm run build      # vue-tsc 类型检查 → vite build → electron-builder
 ```
+
+产物输出到 `release/<版本号>/`（Linux 目标为 AppImage + unpacked 目录）。
 
 ## 猫抓配置
 
