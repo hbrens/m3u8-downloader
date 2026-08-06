@@ -42,8 +42,8 @@ export function parseProtocolUrl(protocolUrl: string): ParsedTask | null {
 
     console.log('[Protocol] Raw args string:', argsStr.slice(0, 200))
 
-    // URL decode (处理 %XX 编码)
-    const decoded = decodeURIComponent(argsStr)
+    // Decode the protocol envelope without changing percent-encoded URL data.
+    const decoded = decodeArgsPreservingUrl(argsStr)
     console.log('[Protocol] Decoded:', decoded.slice(0, 200))
 
     return parseArgs(decoded)
@@ -51,6 +51,53 @@ export function parseProtocolUrl(protocolUrl: string): ParsedTask | null {
     console.error('Failed to parse protocol URL:', err)
     return null
   }
+}
+
+function decodeArgsPreservingUrl(argsStr: string): string {
+  const urlStart = argsStr.search(/https?:\/\//i)
+  if (urlStart < 0) {
+    return decodeURIComponent(argsStr)
+  }
+
+  const beforeUrl = argsStr.slice(0, urlStart)
+  const isEncodedQuoted = beforeUrl.endsWith('%22') || beforeUrl.endsWith('%27')
+  const isQuoted = beforeUrl.endsWith('"') || beforeUrl.endsWith("'")
+  let urlEnd = -1
+
+  if (isEncodedQuoted) {
+    const quote = beforeUrl.endsWith('%22') ? '%22' : '%27'
+    urlEnd = argsStr.indexOf(quote, urlStart)
+  } else if (isQuoted) {
+    const quote = beforeUrl.endsWith('"') ? '"' : "'"
+    urlEnd = argsStr.indexOf(quote, urlStart)
+  }
+
+  if (urlEnd < 0) {
+    const encodedSpace = argsStr.indexOf('%20', urlStart)
+    const whitespace = argsStr.slice(urlStart).search(/[\s]/)
+    const whitespaceEnd = whitespace < 0 ? -1 : urlStart + whitespace
+    urlEnd = [encodedSpace, whitespaceEnd, argsStr.length]
+      .filter((end) => end >= 0)
+      .sort((a, b) => a - b)[0]
+  }
+
+  const url = argsStr.slice(urlStart, urlEnd)
+  const placeholders: string[] = []
+  const protectedUrl = url.replace(/%[0-9a-f]{2}/gi, (encoded) => {
+    const placeholder = `__M3U8DL_PERCENT_${placeholders.length}__`
+    placeholders.push(encoded)
+    return placeholder
+  })
+
+  let decoded = decodeURIComponent(
+    argsStr.slice(0, urlStart) + protectedUrl + argsStr.slice(urlEnd)
+  )
+
+  placeholders.forEach((encoded, index) => {
+    decoded = decoded.replace(`__M3U8DL_PERCENT_${index}__`, encoded)
+  })
+
+  return decoded
 }
 
 function parseArgs(argsStr: string): ParsedTask {
