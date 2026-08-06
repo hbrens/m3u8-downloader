@@ -191,40 +191,47 @@ function openSaveFolder() {
 
 <style scoped>
 .settings-page {
-  padding: 20px 28px;
+  padding: 26px 32px;
   overflow-y: auto;
   height: 100%;
-  padding-right: 16px;
+  padding-right: 20px;
+  max-width: 760px;
 }
 
 .page-title {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: 24px;
+  margin-bottom: 26px;
+  letter-spacing: -0.2px;
 }
 
 .settings-section {
-  margin-bottom: 24px;
+  margin-bottom: 26px;
 }
 
 .section-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   margin-bottom: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.8px;
+}
+
+.section-title svg {
+  color: var(--accent);
 }
 
 .settings-card {
-  background: var(--bg-card);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent), var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 20px;
+  box-shadow: var(--shadow-sm);
 }
 
 .setting-row {
@@ -270,19 +277,19 @@ function openSaveFolder() {
 
 .form-input {
   background: var(--bg-input);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 9px 12px;
   font-size: 13.5px;
   color: var(--text-primary);
   outline: none;
-  transition: border-color var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   width: 100%;
 }
 
 .form-input:focus {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  box-shadow: var(--ring);
 }
 
 .form-input::placeholder {
@@ -315,12 +322,18 @@ function openSaveFolder() {
 
 .status-ok {
   background: var(--green);
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.5);
+  animation: pulse-dot 2.5s ease-in-out infinite;
 }
 
 .status-error {
   background: var(--red);
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+  box-shadow: 0 0 8px rgba(248, 113, 113, 0.5);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 .status-text {
@@ -375,12 +388,13 @@ function openSaveFolder() {
 }
 
 .code {
-  background: var(--bg-elevated);
+  background: var(--accent-subtle);
+  border: 1px solid rgba(79, 124, 247, 0.2);
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: 5px;
   font-size: 12.5px;
   font-family: var(--font-mono);
-  color: var(--accent);
+  color: #93B4FF;
 }
 
 /* Buttons */
@@ -405,33 +419,43 @@ function openSaveFolder() {
   cursor: not-allowed;
 }
 
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .btn-sm {
   padding: 5px 10px;
   font-size: 12px;
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(79, 124, 247, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  filter: brightness(1.1);
+  box-shadow: 0 3px 16px rgba(79, 124, 247, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-success {
-  background: var(--green);
+  background: linear-gradient(135deg, #10B981, #059669);
   color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-success:hover:not(:disabled) {
-  background: #16A34A;
+  filter: brightness(1.1);
+  box-shadow: 0 3px 16px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-danger-outline {
   background: transparent;
   color: var(--red);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid rgba(248, 113, 113, 0.3);
 }
 
 .btn-danger-outline:hover:not(:disabled) {
@@ -445,7 +469,7 @@ function openSaveFolder() {
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--bg-card);
+  background: rgba(148, 163, 184, 0.1);
   color: var(--text-primary);
 }
 
@@ -456,7 +480,7 @@ function openSaveFolder() {
 }
 
 .btn-outline:hover:not(:disabled) {
-  background: var(--bg-card);
+  background: rgba(148, 163, 184, 0.08);
   color: var(--text-primary);
   border-color: var(--text-muted);
 }

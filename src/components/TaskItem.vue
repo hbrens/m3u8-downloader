@@ -112,10 +112,7 @@ function executeDelete() {
       <div class="progress-bar">
         <div
           class="progress-fill"
-          :style="{
-            width: Math.min(task.progress, 100) + '%',
-            '--progress-color': 'var(--accent)'
-          }"
+          :style="{ width: Math.min(task.progress, 100) + '%' }"
         />
       </div>
       <div class="progress-info" v-if="task.status === 'downloading'">
@@ -139,18 +136,33 @@ function executeDelete() {
 
 <style scoped>
 .task-item {
-  background: var(--bg-card);
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent), var(--bg-card);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--status-border);
   border-radius: var(--radius-lg);
-  padding: 4px 14px;
+  padding: 9px 14px;
   transition: all var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* Status accent strip, rounded with the card */
+.task-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--status-border);
+  opacity: 0.85;
 }
 
 .task-item:hover {
-  background: var(--bg-card-hover);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent), var(--bg-card-hover);
   border-color: var(--border-light);
-  border-left-color: var(--status-border);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .task-header {
@@ -180,12 +192,13 @@ function executeDelete() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 99px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   flex-shrink: 0;
   letter-spacing: 0.2px;
+  border: 1px solid color-mix(in srgb, var(--status-border) 30%, transparent);
 }
 
 .task-actions {
@@ -210,8 +223,12 @@ function executeDelete() {
 }
 
 .action-btn:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.action-btn:active {
+  transform: scale(0.92);
 }
 
 .action-warning:hover {
@@ -237,11 +254,12 @@ function executeDelete() {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  background: var(--bg-surface);
+  background: rgba(21, 30, 51, 0.95);
+  backdrop-filter: blur(16px);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 12px 14px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   z-index: 100;
   width: 200px;
 }
@@ -289,30 +307,31 @@ function executeDelete() {
 }
 
 .task-progress {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .progress-bar {
   height: 6px;
-  background: var(--bg-input);
+  background: rgba(148, 163, 184, 0.1);
   border-radius: 3px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: var(--progress-color);
+  background: var(--accent-gradient);
   border-radius: 3px;
   transition: width 0.3s ease;
   position: relative;
+  box-shadow: 0 0 10px rgba(79, 124, 247, 0.4);
 }
 
 .progress-fill::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-  animation: shimmer 2s infinite;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  animation: shimmer 1.8s infinite;
 }
 
 @keyframes shimmer {
@@ -323,7 +342,7 @@ function executeDelete() {
 .progress-info {
   display: flex;
   gap: 12px;
-  margin-top: 4px;
+  margin-top: 6px;
   align-items: center;
   flex-wrap: wrap;
 }
@@ -354,12 +373,16 @@ function executeDelete() {
 }
 
 .task-error {
-  margin-top: 4px;
+  margin-top: 8px;
   font-size: 12px;
   color: var(--red);
   display: flex;
   align-items: center;
   gap: 6px;
+  background: var(--red-subtle);
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
 }
 
 /* Popconfirm transition */

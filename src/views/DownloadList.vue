@@ -246,28 +246,29 @@ const filterOptions = [
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 10px 14px;
+  padding: 14px 18px 12px;
 }
 
 .toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   flex-shrink: 0;
+  gap: 8px;
 }
 
 .toolbar-left, .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .summary {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   flex-shrink: 0;
 }
 
@@ -280,18 +281,21 @@ const filterOptions = [
 .summary-badge {
   font-size: 11px;
   font-weight: 600;
-  padding: 1px 6px;
+  padding: 2px 8px;
   border-radius: 99px;
+  letter-spacing: 0.2px;
 }
 
 .summary-active {
   background: var(--blue-subtle);
-  color: var(--accent);
+  color: #93B4FF;
+  border: 1px solid rgba(79, 124, 247, 0.25);
 }
 
 .summary-done {
   background: var(--green-subtle);
   color: var(--green);
+  border: 1px solid rgba(52, 211, 153, 0.25);
 }
 
 .task-container {
@@ -299,8 +303,9 @@ const filterOptions = [
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   padding-right: 4px;
+  padding-bottom: 8px;
 }
 
 .empty-state {
@@ -313,21 +318,29 @@ const filterOptions = [
 }
 
 .empty-icon {
-  color: var(--text-muted);
-  opacity: 0.4;
-  margin-bottom: 4px;
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(99, 102, 241, 0.12), rgba(59, 130, 246, 0.04));
+  border: 1px solid var(--border-light);
+  color: #7B95D6;
+  margin-bottom: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .empty-title {
   font-size: 16px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .empty-desc {
   font-size: 13px;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 /* Buttons */
@@ -336,8 +349,8 @@ const filterOptions = [
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 5px 10px;
-  font-size: 12px;
+  padding: 6px 12px;
+  font-size: 12.5px;
   font-weight: 500;
   border-radius: var(--radius-md);
   border: none;
@@ -352,13 +365,20 @@ const filterOptions = [
   cursor: not-allowed;
 }
 
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .btn-primary {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(79, 124, 247, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  filter: brightness(1.1);
+  box-shadow: 0 3px 16px rgba(79, 124, 247, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-ghost {
@@ -367,7 +387,7 @@ const filterOptions = [
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--bg-card);
+  background: rgba(148, 163, 184, 0.1);
   color: var(--text-primary);
 }
 
@@ -398,12 +418,13 @@ const filterOptions = [
 
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 6px);
   left: 0;
-  background: var(--bg-surface);
+  background: rgba(21, 30, 51, 0.92);
+  backdrop-filter: blur(16px);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   padding: 4px;
   min-width: 120px;
   z-index: 100;
@@ -431,7 +452,7 @@ const filterOptions = [
 }
 
 .dropdown-item:hover {
-  background: var(--bg-card);
+  background: rgba(148, 163, 184, 0.1);
   color: var(--text-primary);
 }
 

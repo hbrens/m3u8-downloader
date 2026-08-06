@@ -51,18 +51,18 @@ const colorMap = {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  background: var(--bg-card);
+  padding: 11px 15px;
+  background: rgba(21, 30, 51, 0.92);
   border: 1px solid var(--border-light);
   border-left: 3px solid var(--toast-color);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   font-size: 13px;
   color: var(--text-primary);
   min-width: 240px;
   max-width: 380px;
   pointer-events: auto;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px);
 }
 
 .toast-icon {
@@ -84,11 +84,11 @@ const colorMap = {
 
 .toast-enter-from {
   opacity: 0;
-  transform: translateX(30px);
+  transform: translateX(30px) scale(0.96);
 }
 
 .toast-leave-to {
   opacity: 0;
-  transform: translateX(30px);
+  transform: translateX(30px) scale(0.96);
 }
 </style>

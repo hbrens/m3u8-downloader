@@ -169,16 +169,16 @@ function handleBackdropClick(e: MouseEvent) {
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
 }
 
 .modal-panel {
-  background: var(--bg-surface);
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.06), transparent 120px), var(--bg-surface);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-xl);
   width: 520px;
   max-width: calc(100vw - 48px);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 
@@ -186,13 +186,14 @@ function handleBackdropClick(e: MouseEvent) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px 0;
+  padding: 22px 24px 0;
 }
 
 .modal-title {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 16.5px;
+  font-weight: 650;
   color: var(--text-primary);
+  letter-spacing: -0.1px;
 }
 
 .modal-close {
@@ -210,7 +211,7 @@ function handleBackdropClick(e: MouseEvent) {
 
 .modal-close:hover {
   color: var(--text-primary);
-  background: var(--bg-card);
+  background: rgba(148, 163, 184, 0.12);
 }
 
 .modal-body {
@@ -245,19 +246,19 @@ function handleBackdropClick(e: MouseEvent) {
 
 .form-input {
   background: var(--bg-input);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 9px 12px;
   font-size: 13.5px;
   color: var(--text-primary);
   outline: none;
-  transition: border-color var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   width: 100%;
 }
 
 .form-input:focus {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  box-shadow: var(--ring);
 }
 
 .form-input::placeholder {
@@ -307,13 +308,20 @@ function handleBackdropClick(e: MouseEvent) {
   cursor: not-allowed;
 }
 
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .btn-primary {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(79, 124, 247, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  filter: brightness(1.1);
+  box-shadow: 0 3px 16px rgba(79, 124, 247, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-ghost {
@@ -322,7 +330,7 @@ function handleBackdropClick(e: MouseEvent) {
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--bg-card);
+  background: rgba(148, 163, 184, 0.1);
   color: var(--text-primary);
 }
 
@@ -333,7 +341,7 @@ function handleBackdropClick(e: MouseEvent) {
 }
 
 .btn-outline:hover:not(:disabled) {
-  background: var(--bg-card);
+  background: rgba(148, 163, 184, 0.08);
   color: var(--text-primary);
   border-color: var(--text-muted);
 }
