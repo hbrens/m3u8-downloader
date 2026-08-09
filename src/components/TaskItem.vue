@@ -34,12 +34,19 @@ function openFolder() {
   }
 }
 
-function confirmDelete() {
+const confirmUp = ref(false)
+
+// Popover is clipped by the scroll container when opening downward near its bottom edge,
+// so flip it upward when there is not enough room below the delete button.
+function confirmDelete(e: MouseEvent) {
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  confirmUp.value = window.innerHeight - rect.bottom < 120
   showConfirm.value = true
 }
 
 function cancelDelete() {
   showConfirm.value = false
+  confirmUp.value = false
 }
 
 function executeDelete() {
@@ -95,7 +102,7 @@ function executeDelete() {
             <Trash2 :size="14" :stroke-width="2" />
           </button>
           <Transition name="popconfirm">
-            <div v-if="showConfirm" class="confirm-popover">
+            <div v-if="showConfirm" class="confirm-popover" :class="{ 'confirm-popover-up': confirmUp }">
               <span class="confirm-text">确定删除此任务？</span>
               <div class="confirm-actions">
                 <button class="confirm-btn confirm-cancel" @click="cancelDelete">取消</button>
@@ -144,7 +151,6 @@ function executeDelete() {
   padding: 6px 12px;
   transition: all var(--transition-normal);
   box-shadow: var(--shadow-sm);
-  overflow: hidden;
 }
 
 /* Status accent strip, rounded with the card */
@@ -157,6 +163,7 @@ function executeDelete() {
   width: 3px;
   background: var(--status-border);
   opacity: 0.85;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
 }
 
 .task-item:hover {
@@ -263,6 +270,11 @@ function executeDelete() {
   box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   z-index: 100;
   width: 200px;
+}
+
+.confirm-popover-up {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 .confirm-text {
