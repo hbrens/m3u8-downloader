@@ -68,7 +68,7 @@ function executeDelete() {
           title="开始"
           @click="emit('start', task.id)"
         >
-          <Play :size="15" :stroke-width="2" />
+          <Play :size="14" :stroke-width="2" />
         </button>
         <button
           v-if="task.status === 'downloading'"
@@ -76,7 +76,7 @@ function executeDelete() {
           title="暂停"
           @click="emit('cancel', task.id)"
         >
-          <Pause :size="15" :stroke-width="2" />
+          <Pause :size="14" :stroke-width="2" />
         </button>
         <button
           v-if="task.savePath"
@@ -84,7 +84,7 @@ function executeDelete() {
           title="打开目录"
           @click="openFolder"
         >
-          <FolderOpen :size="15" :stroke-width="2" />
+          <FolderOpen :size="14" :stroke-width="2" />
         </button>
         <div class="delete-wrapper">
           <button
@@ -92,7 +92,7 @@ function executeDelete() {
             title="删除"
             @click="confirmDelete"
           >
-            <Trash2 :size="15" :stroke-width="2" />
+            <Trash2 :size="14" :stroke-width="2" />
           </button>
           <Transition name="popconfirm">
             <div v-if="showConfirm" class="confirm-popover">
@@ -137,10 +137,11 @@ function executeDelete() {
 <style scoped>
 .task-item {
   position: relative;
+  flex-shrink: 0;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent), var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 9px 14px;
+  padding: 6px 12px;
   transition: all var(--transition-normal);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
@@ -174,13 +175,13 @@ function executeDelete() {
 .task-name {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
 .name-text {
   font-weight: 500;
-  font-size: 13.5px;
+  font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -192,7 +193,7 @@ function executeDelete() {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 9px;
+  padding: 1px 8px;
   border-radius: 99px;
   font-size: 11px;
   font-weight: 600;
@@ -212,8 +213,8 @@ function executeDelete() {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: var(--radius-sm);
   border: none;
   background: transparent;
@@ -307,11 +308,11 @@ function executeDelete() {
 }
 
 .task-progress {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .progress-bar {
-  height: 6px;
+  height: 5px;
   background: rgba(148, 163, 184, 0.1);
   border-radius: 3px;
   overflow: hidden;
@@ -342,7 +343,7 @@ function executeDelete() {
 .progress-info {
   display: flex;
   gap: 12px;
-  margin-top: 6px;
+  margin-top: 4px;
   align-items: center;
   flex-wrap: wrap;
 }
@@ -373,7 +374,7 @@ function executeDelete() {
 }
 
 .task-error {
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: 12px;
   color: var(--red);
   display: flex;
@@ -382,7 +383,7 @@ function executeDelete() {
   background: var(--red-subtle);
   border: 1px solid rgba(248, 113, 113, 0.2);
   border-radius: var(--radius-sm);
-  padding: 6px 10px;
+  padding: 5px 9px;
 }
 
 /* Popconfirm transition */
