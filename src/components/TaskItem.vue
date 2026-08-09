@@ -171,6 +171,7 @@ function executeDelete() {
   border-color: var(--border-light);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
+  z-index: 10;
 }
 
 .task-header {
