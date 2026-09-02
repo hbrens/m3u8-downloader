@@ -7,6 +7,8 @@ export interface Task {
   saveName: string
   savePath: string
   headers: Record<string, string>
+  /** Source page the stream was sent from; absent for manually added and older tasks */
+  webpageUrl?: string
   rawArgs: string
   status: 'pending' | 'downloading' | 'completed' | 'failed' | 'cancelled'
   progress: number

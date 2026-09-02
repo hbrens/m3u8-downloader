@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('api', {
   // File operations
   openFolder: (path: string) => ipcRenderer.invoke('open-folder', path),
   openFile: (path: string) => ipcRenderer.invoke('open-file', path),
+  openExternal: (url: string) => ipcRenderer.invoke('open-external', url),
   selectDirectory: () => ipcRenderer.invoke('select-directory'),
   selectFile: () => ipcRenderer.invoke('select-file'),
 

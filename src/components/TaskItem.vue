@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { Task } from '../stores/download'
-import { Play, Pause, FolderOpen, Trash2, CheckCircle2, AlertCircle, Clock, XCircle } from 'lucide-vue-next'
+import { Play, Pause, FolderOpen, Trash2, CheckCircle2, AlertCircle, Clock, XCircle, ExternalLink } from 'lucide-vue-next'
 
 const props = defineProps<{
   task: Task
@@ -31,6 +31,12 @@ function getStatus(status: string) {
 function openFolder() {
   if (props.task.savePath) {
     window.api.openFolder(props.task.savePath)
+  }
+}
+
+function openWebpage() {
+  if (props.task.webpageUrl) {
+    window.api.openExternal(props.task.webpageUrl)
   }
 }
 
@@ -92,6 +98,14 @@ function executeDelete() {
           @click="openFolder"
         >
           <FolderOpen :size="14" :stroke-width="2" />
+        </button>
+        <button
+          class="action-btn"
+          :disabled="!task.webpageUrl"
+          :title="task.webpageUrl ? '打开原网页' : '无来源网页'"
+          @click="openWebpage"
+        >
+          <ExternalLink :size="14" :stroke-width="2" />
         </button>
         <div class="delete-wrapper">
           <button
@@ -231,7 +245,8 @@ function executeDelete() {
   transition: all var(--transition-fast);
 }
 
-.action-btn:hover {
+/* A disabled button still matches :hover, so exclude it to keep it visually dead */
+.action-btn:hover:not(:disabled) {
   background: var(--accent-subtle);
   color: var(--accent);
 }
@@ -253,6 +268,12 @@ function executeDelete() {
 .action-danger:hover {
   background: var(--red-subtle);
   color: var(--red);
+}
+
+.action-btn:disabled {
+  opacity: 0.4;
+  color: var(--text-muted);
+  cursor: not-allowed;
 }
 
 .delete-wrapper {

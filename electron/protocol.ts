@@ -4,6 +4,8 @@ export interface ParsedTask {
   saveName: string
   savePath: string
   headers: Record<string, string>
+  /** Source page the stream was sent from; absent for manually added tasks */
+  webpageUrl?: string
   rawArgs: string
   status: 'pending' | 'downloading' | 'completed' | 'failed' | 'cancelled'
   progress: number
@@ -53,10 +55,23 @@ export function parseProtocolUrl(protocolUrl: string): ParsedTask | null {
   }
 }
 
+/**
+ * decodeURIComponent throws on a bare '%' (e.g. a title like "50%OFF"). That error would
+ * bubble up to parseProtocolUrl's catch and silently discard the whole task, so fall back
+ * to the raw string instead: the task still gets created, just with an imperfect title.
+ */
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s)
+  } catch {
+    return s
+  }
+}
+
 function decodeArgsPreservingUrl(argsStr: string): string {
   const urlStart = argsStr.search(/https?:\/\//i)
   if (urlStart < 0) {
-    return decodeURIComponent(argsStr)
+    return safeDecode(argsStr)
   }
 
   const beforeUrl = argsStr.slice(0, urlStart)
@@ -89,7 +104,7 @@ function decodeArgsPreservingUrl(argsStr: string): string {
     return placeholder
   })
 
-  let decoded = decodeURIComponent(
+  let decoded = safeDecode(
     argsStr.slice(0, urlStart) + protectedUrl + argsStr.slice(urlEnd)
   )
 
@@ -136,6 +151,10 @@ function parseArgs(argsStr: string): ParsedTask {
         const val = headerVal.substring(colonIdx + 1).trim()
         task.headers[key] = val
       }
+    } else if (token === '--webpage-url') {
+      // Must precede the fallback branch below, otherwise the value would be
+      // picked up as task.url whenever url is still empty
+      task.webpageUrl = tokens[++i] || ''
     } else if (!token.startsWith('-') && !task.url) {
       task.url = token
     }

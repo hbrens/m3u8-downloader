@@ -34,6 +34,7 @@ interface Window {
     unregisterProtocol: () => Promise<{ success: boolean; message: string }>
     openFolder: (path: string) => Promise<void>
     openFile: (path: string) => Promise<void>
+    openExternal: (url: string) => Promise<boolean>
     selectDirectory: () => Promise<string | null>
     selectFile: () => Promise<string | null>
     checkYtdlp: () => Promise<{ available: boolean; version: string }>

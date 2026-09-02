@@ -59,9 +59,11 @@
     return extractHlsFromHtml(document.documentElement.innerHTML);
   }
 
-  function triggerDownload(m3u8Url, title) {
+  function triggerDownload(m3u8Url, title, webpageUrl) {
     const safeTitle = title.replace(/"/g, '\\"');
-    const url = `${PROTOCOL}://"${m3u8Url}" --save-name "${safeTitle}" --headers "Referer:${REFERER}"`;
+    // --webpage-url 追加在最末：接收端靠第一个 https:// 定位 m3u8 URL，
+    // 放末尾不干扰其解析；万一被截断，损失的是网址而非 m3u8 地址
+    const url = `${PROTOCOL}://"${m3u8Url}" --save-name "${safeTitle}" --headers "Referer:${REFERER}" --webpage-url "${webpageUrl}"`;
     // 用隐藏 iframe 触发协议，避免页面跳转
     const a = document.createElement('a');
     a.href = url;
@@ -121,7 +123,7 @@
       btn.disabled = false;
       if (url) {
         btn.textContent = '⬇ 一键下载';
-        triggerDownload(url, getTitle());
+        triggerDownload(url, getTitle(), location.href);
       } else {
         btn.textContent = '❌ 未找到 m3u8';
         toast('未找到 hlsUrl，请刷新页面后重试，或用猫抓兜底');
@@ -184,7 +186,7 @@
             hls = extractHlsFromHtml(await fetchDetail());
           }
           if (hls) {
-            triggerDownload(hls, title);
+            triggerDownload(hls, title, videoUrl);
           } else {
             toast('未找到播放地址，请进详情页一键下载');
           }

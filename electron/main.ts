@@ -219,6 +219,19 @@ function setupIpc(): void {
     shell.openPath(filePath)
   })
 
+  ipcMain.handle('open-external', async (_e, url: string) => {
+    // Only http(s): shell.openExternal would happily launch file:// or any custom
+    // scheme, and this URL comes from a third-party page via the m3u8dl protocol
+    try {
+      const parsed = new URL(url)
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false
+      await shell.openExternal(parsed.href)
+      return true
+    } catch {
+      return false
+    }
+  })
+
   ipcMain.handle('select-directory', async () => {
     const result = await dialog.showOpenDialog(win!, {
       properties: ['openDirectory']
